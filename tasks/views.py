@@ -136,6 +136,11 @@ def create_task(request):
             {"error": "Task title is required"},
             status=400,
         )
+    if len(title) > 200:
+        return JsonResponse(
+            {"error": "Task title cannot exceed 200 characters"},
+            status=400,
+        )
 
     task = Task.objects.create(
         owner=request.user,
@@ -238,6 +243,11 @@ def edit_task(request, task_id):
     if not title:
         return JsonResponse(
             {"error": "Task title is required"},
+            status=400,
+        )
+    if len(title) > 200:
+        return JsonResponse(
+            {"error": "Task title cannot exceed 200 characters"},
             status=400,
         )
 

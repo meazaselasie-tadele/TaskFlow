@@ -32,9 +32,7 @@ class TaskFlowTests(TestCase):
             data=json.dumps(data),
             content_type="application/json",
         )
-
-    # Task creation tests
-
+    
     def test_create_task(self):
         response = self.post_json(
             "/api/tasks/",
@@ -62,6 +60,18 @@ class TaskFlowTests(TestCase):
             {
                 "title": "   ",
                 "description": "This task has no title",
+            },
+        )
+
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(Task.objects.count(), 0)
+
+    def test_create_task_with_title_exceeding_max_length(self):
+        response = self.post_json(
+            "/api/tasks/",
+            {
+                "title": "A" * 201,
+                "description": "",
             },
         )
 
@@ -158,6 +168,21 @@ class TaskFlowTests(TestCase):
             task.description,
             "Original description",
         )
+
+    def test_edit_task_with_title_exceeding_max_length(self):
+        task = self.create_task(title="Original title")
+        response = self.post_json(
+            f"/api/tasks/{task.id}/edit/",
+            {
+                "title": "A" * 201,
+                "description": "",
+            },
+        )
+
+        self.assertEqual(response.status_code, 400)
+
+        task.refresh_from_db()
+        self.assertEqual(task.title, "Original title")
 
     def test_edit_task_priority(self):
         task = self.create_task(
