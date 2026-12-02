@@ -510,3 +510,49 @@ class TaskFlowTests(TestCase):
 
         self.assertEqual(response.status_code, 404)
         self.assertTrue(Task.objects.filter(id=task.id).exists())
+
+    def test_edit_task_with_invalid_priority(self):
+        task = self.create_task(
+            title="Original title",
+            priority=Task.Priority.LOW,
+        )
+
+        response = self.post_json(
+            f"/api/tasks/{task.id}/edit/",
+            {
+                "title": "Updated title",
+                "description": "",
+                "priority": "urgent",
+            },
+        )
+
+        self.assertEqual(response.status_code, 400)
+
+        task.refresh_from_db()
+        self.assertEqual(task.title, "Original title")
+        self.assertEqual(task.priority, Task.Priority.LOW)
+
+    def test_edit_task_with_invalid_due_date(self):
+        task = self.create_task(
+            title="Original title",
+            due_date=date.today() + timedelta(days=5),
+        )
+
+        response = self.post_json(
+            f"/api/tasks/{task.id}/edit/",
+            {
+                "title": "Updated title",
+                "description": "",
+                "dueDate": "not-a-date",
+            },
+        )
+
+        self.assertEqual(response.status_code, 400)
+
+        task.refresh_from_db()
+        self.assertEqual(task.title, "Original title")
+        self.assertEqual(
+            task.due_date,
+            date.today() + timedelta(days=5),
+        )
+        
