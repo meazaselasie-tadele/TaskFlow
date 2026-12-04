@@ -12,6 +12,8 @@ env/
 # Django
 *.log
 local_settings.py
+media/
+staticfiles/
 
 # Environment variables and secrets
 .env
@@ -19,8 +21,8 @@ local_settings.py
 !.env.example
 
 # Database
-db.sqlite3
-db.sqlite3-journal
+*.sqlite3
+*.sqlite3-*
 
 # Testing and coverage
 .coverage
